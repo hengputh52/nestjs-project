@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id      Int      @id @default(autoincrement())
+  email   String?   @unique
+  password String? @db.VarChar(255)
+  name    String?
+  role    Role     @default(USER)
+  user_type user_type @default(guest)
+  guest_token String? @unique
+  guest_created_at        DateTime?
+  guest_converted_at      DateTime?
+  conversion_status       String?
+  conversion_triggered_at DateTime?
+  referred_by_user_id     Int?
+  posts   Post[]
+  profile Profile?
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String?
+  published Boolean? @default(false)
+  author    User?    @relation(fields: [authorId], references: [id])
+  authorId  Int
+  category Category[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Profile {
+  id     Int    @id @default(autoincrement())
+  bio    String
+  user   User   @relation(fields: [userId], references: [id])
+  userId Int    @unique
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String
+  posts Post[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum user_type {
+  guest
+  active
+}
